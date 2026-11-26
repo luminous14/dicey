@@ -6,8 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b3d2e">
-<title>Dicey — push your luck</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='3' width='26' height='26' rx='7' fill='%23f4efe1' stroke='%23b8912f' stroke-width='1.5'/><g fill='%230b3d2e'><circle cx='10' cy='10' r='2.6'/><circle cx='22' cy='10' r='2.6'/><circle cx='16' cy='16' r='2.6'/><circle cx='10' cy='22' r='2.6'/><circle cx='22' cy='22' r='2.6'/></g></svg>">
+<title>Cash Out</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b3d2e'/><circle cx='16' cy='16' r='11.5' fill='%23e8c25a'/><circle cx='16' cy='16' r='9' fill='none' stroke='%23b8912f' stroke-width='1.3'/><g fill='none' stroke='%230b3d2e' stroke-width='2.4' stroke-linecap='round'><path d='M16 9v14'/><path d='M20 12.2c-.9-1.3-2.4-2-4-2-2.1 0-3.8 1.1-3.8 3 0 1.9 1.7 2.5 3.8 3 2.2.5 4.1 1.1 4.1 3.1 0 1.9-1.8 3-4.1 3-1.7 0-3.2-.7-4-2'/></g></svg>">
 <style>
   :root {
     --felt:        #0b3d2e;
@@ -34,9 +34,17 @@
   body {
     font-family: var(--font);
     color: var(--cream);
-    background:
+    /* felt wallpaper image, with a gentle darkening overlay for text contrast,
+       falling back to the felt gradient/colour if the image isn't present */
+    background-color: var(--felt-deep);
+    background-image:
+      linear-gradient(180deg, rgba(7,42,32,.28) 0%, rgba(7,42,32,.5) 100%),
+      url("felt-bg.jpg"),
       radial-gradient(120% 90% at 50% 0%, #12523c 0%, var(--felt) 45%, var(--felt-deep) 100%);
-    background-attachment: fixed;
+    background-size: cover, cover, cover;
+    background-position: center, center, center;
+    background-repeat: no-repeat, no-repeat, no-repeat;
+    background-attachment: fixed, fixed, fixed;
     min-height: 100dvh;
     display: flex;
     justify-content: center;
@@ -44,6 +52,8 @@
     overscroll-behavior: none;
   }
   .app {
+    position: relative;
+    z-index: 1;
     width: 100%;
     max-width: 460px;
     padding: max(env(safe-area-inset-top), 18px) 18px calc(env(safe-area-inset-bottom) + 18px);
@@ -58,17 +68,32 @@
   .g-calc { display: flex; flex-direction: column; gap: 12px; }
 
   /* ---------- header ---------- */
+  /* inline SVG icons — inherit color via currentColor, scale with font-size */
+  .ic { width: 1em; height: 1em; display: inline-block; vertical-align: -0.15em; flex-shrink: 0; }
+
   .brand {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: center;
-    gap: 10px;
-    padding-top: 4px;
+    gap: 12px;
+    padding-top: 6px;
   }
+  .brand-ic {
+    width: 40px; height: 40px;
+    color: var(--gold);
+    filter: drop-shadow(0 3px 5px rgba(0,0,0,.4));
+  }
+  .brand-logo {
+    height: 104px; width: auto; display: block;
+    /* fade the dark backdrop into the felt so there's no hard box */
+    -webkit-mask-image: radial-gradient(125% 82% at 50% 44%, #000 60%, transparent 100%);
+            mask-image: radial-gradient(125% 82% at 50% 44%, #000 60%, transparent 100%);
+  }
+  .brand-text { display: flex; flex-direction: column; line-height: 1; }
   .brand h1 {
     margin: 0;
     font-family: var(--font-num);
-    font-size: 34px;
+    font-size: 32px;
     font-weight: 800;
     letter-spacing: 2px;
     text-transform: uppercase;
@@ -76,11 +101,12 @@
     text-shadow: 0 2px 0 rgba(0,0,0,.35);
   }
   .brand .sub {
-    font-size: 11px;
-    letter-spacing: 3px;
+    font-size: 10px;
+    letter-spacing: 4px;
     text-transform: uppercase;
     color: var(--cream-dim);
     font-weight: 600;
+    margin-top: 4px;
   }
 
   /* ---------- generic card ---------- */
@@ -159,31 +185,24 @@
     outline: none;
   }
   input[type="text"]:focus { border-color: var(--gold-deep); }
+  input[type="text"].dupe, input[type="text"].dupe:focus {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 1px var(--danger);
+  }
   input::placeholder { color: #5f7268; }
-  .del {
+  .del, .add {
     width: 48px;
     border: 1px solid var(--card-edge);
     background: #0c2019;
-    color: var(--danger);
     border-radius: 12px;
-    font-size: 20px;
+    font-size: 22px;
+    line-height: 1;
     cursor: pointer;
     flex-shrink: 0;
   }
-  .del:active { background: #1a2b24; }
-  .add-player {
-    width: 100%;
-    margin-top: 4px;
-    padding: 12px;
-    border: 1px dashed var(--card-edge);
-    background: transparent;
-    color: var(--cream-dim);
-    border-radius: 12px;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .add-player:active { background: #0c2019; }
+  .del { color: var(--danger); font-size: 20px; }
+  .add { color: var(--gold); }
+  .del:active, .add:active { background: #1a2b24; }
 
   .btn-primary {
     width: 100%;
@@ -240,23 +259,8 @@
     font-weight: 700;
   }
   .round-status .r b { color: var(--cream); }
-
-  .rolls-track {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-  }
-  .roll-dot {
-    width: 11px; height: 11px;
-    border-radius: 50%;
-    background: #1d4133;
-    border: 1px solid #2a5644;
-    transition: background .2s, transform .2s;
-  }
-  .roll-dot.safe   { background: var(--safe); border-color: var(--safe); }
-  .roll-dot.danger { background: var(--danger); border-color: var(--danger); }
-  .roll-dot.pulse  { transform: scale(1.35); }
-  .roll-sep { width: 1px; height: 14px; background: #2a5644; margin: 0 2px; }
+  /* slim, card-less round bar — just the round count + Undo on the right */
+  .g-round { padding: 2px 6px 2px 8px; }
 
   .pot-card {
     text-align: center;
@@ -283,16 +287,6 @@
     min-height: 18px;
     font-weight: 600;
   }
-
-  .last-roll {
-    margin-top: 6px;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--cream-dim);
-    min-height: 20px;
-    letter-spacing: .3px;
-  }
-  .last-roll .dbl-flag { color: var(--gold); }
 
   .keypad-card { margin-top: 14px; padding: 14px; }
   .keypad {
@@ -347,27 +341,27 @@
   .key:disabled { opacity: .25; cursor: default; }
 
   /* ---------- players ---------- */
-  .players { display: flex; flex-direction: column; gap: 10px; }
+  .players { display: flex; flex-direction: column; gap: 7px; }
   .p-card {
     display: flex;
     align-items: center;
     gap: 12px;
     background: linear-gradient(180deg, var(--card) 0%, var(--felt-deep) 100%);
     border: 1px solid var(--card-edge);
-    border-radius: 16px;
-    padding: 12px 14px;
+    border-radius: 13px;
+    padding: 6px 14px;
     transition: opacity .2s, border-color .2s;
   }
   .p-card.leader { border-color: var(--gold-deep); }
-  .p-card.banked { border-color: rgba(75,191,123,.4); }
+  .p-card.locked { border-color: rgba(75,191,123,.4); }
   .p-card.busted { border-color: var(--danger-deep); }
   .p-info { flex: 1; min-width: 0; }
   .p-name {
-    font-size: 16px; font-weight: 700; color: var(--cream);
+    font-size: 15px; font-weight: 700; color: var(--cream);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     display: flex; align-items: center; gap: 6px;
   }
-  .crown { font-size: 13px; }
+  .crown { display: inline-flex; color: var(--gold); font-size: 15px; }
   .p-sub {
     font-family: var(--font-num);
     font-size: 13px;
@@ -376,9 +370,36 @@
     font-weight: 600;
     margin-top: 2px;
   }
-  .p-sub .this-round { color: var(--safe); }
-  .p-sub .behind { color: var(--danger); }
-  .p-sub .lead-tag { color: var(--gold); font-weight: 700; }
+  .behind { color: var(--danger); }
+  .lead-tag { color: var(--gold); font-weight: 700; }
+  /* right cluster: this-round gain, gap-to-leader, score — all on one baseline */
+  .p-right { display: flex; align-items: baseline; gap: 12px; flex-shrink: 0; }
+  .p-earned {
+    font-family: var(--font-num);
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--safe);
+  }
+  /* live coach advice per row (shown for players still in the round) */
+  .p-advice {
+    font-family: var(--font-num);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .adv-cash { color: var(--gold); }
+  .adv-roll { color: var(--safe); }
+  .p-gap {
+    font-family: var(--font-num);
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    width: 62px;
+    text-align: right;
+  }
   .p-score {
     font-family: var(--font-num);
     font-size: 19px;
@@ -387,17 +408,19 @@
     font-variant-numeric: tabular-nums;
     display: flex;
     align-items: baseline;
+    justify-content: flex-end;
     gap: 3px;
     flex-shrink: 0;
+    width: 84px;               /* fixed so scores (and the gap column) line up */
   }
   .p-score small { font-size: 10px; color: var(--cream-dim); font-weight: 700; }
-  /* Bank button and the Banked/Busted tags share one fixed footprint so
+  /* Lock button and the Locked/Busted tags share one fixed footprint so
      swapping between them never shifts the row (no layout pop). */
-  .bank-btn, .status-tag {
+  .lock-btn, .status-tag {
     flex-shrink: 0;
     box-sizing: border-box;
     width: 92px;
-    height: 38px;
+    height: 30px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -407,7 +430,7 @@
     letter-spacing: 1px;
     text-transform: uppercase;
   }
-  .bank-btn {
+  .lock-btn {
     border: none;
     background: linear-gradient(180deg, var(--safe) 0%, #2e9a5d 100%);
     color: #06301c;
@@ -415,9 +438,9 @@
     box-shadow: 0 4px 10px rgba(0,0,0,.25);
     transition: transform .08s;
   }
-  .bank-btn:active { transform: scale(.95); }
-  .bank-btn:disabled { background: #234034; color: #5f7268; box-shadow: none; }
-  .tag-banked { background: rgba(75,191,123,.15); color: var(--safe); }
+  .lock-btn:active { transform: scale(.95); }
+  .lock-btn:disabled { background: #234034; color: #5f7268; box-shadow: none; }
+  .tag-locked { background: rgba(75,191,123,.15); color: var(--safe); }
   .tag-busted { background: rgba(226,84,63,.15); color: var(--danger); }
 
   /* ---------- toast / banner ---------- */
@@ -447,7 +470,9 @@
   .rank {
     font-family: var(--font-num); font-size: 22px; font-weight: 800;
     width: 34px; text-align: center; color: var(--cream-dim);
+    display: inline-flex; align-items: center; justify-content: center;
   }
+  .rank .rank-ic { width: 24px; height: 24px; }
   .stand-row.win .rank { color: var(--gold); }
   .stand-name { flex: 1; font-size: 17px; font-weight: 700; }
   .stand-score {
@@ -464,6 +489,17 @@
     font-size: 13px; text-decoration: underline; cursor: pointer;
     font-family: var(--font); padding: 6px;
   }
+  /* icon link buttons: a chip look instead of a plain underline */
+  .ic-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    text-decoration: none;
+    padding: 8px 14px; border-radius: 999px;
+    border: 1px solid var(--card-edge); background: #10251d;
+    color: var(--cream-dim); font-weight: 600;
+    transition: background .12s, color .12s, border-color .12s;
+  }
+  .ic-btn .ic { width: 15px; height: 15px; color: var(--gold); }
+  .ic-btn:active { background: #16362a; }
   .hidden { display: none !important; }
   details { margin-top: 4px; }
   summary { cursor: pointer; color: var(--gold); font-weight: 700; font-size: 13px; list-style: none; }
@@ -478,7 +514,44 @@
     margin-bottom: 10px;
     letter-spacing: .3px;
   }
-  .g-foot { display: flex; gap: 16px; align-items: center; }
+  .coach {
+    position: relative;
+    text-align: center;
+    padding: 12px 10px 10px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(232,194,90,.06), rgba(0,0,0,.18));
+    border: 1px solid var(--card-edge);
+    line-height: 1.35;
+  }
+  .coach:empty { display: none; }
+  .coach .coach-tip {
+    position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+    background: var(--card-edge); color: var(--cream-dim);
+    font-size: 9px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 20px;
+  }
+  .coach .coach-verb {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 17px; font-weight: 800; letter-spacing: .3px;
+  }
+  .coach .coach-verb .ic { width: 18px; height: 18px; }
+  .coach .v-lock { color: var(--gold); }
+  .coach .v-roll { color: var(--safe); }
+  .coach .coach-why { display: block; font-size: 12px; color: var(--cream-dim); margin-top: 3px; }
+  .g-foot { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .foot-ic {
+    width: 34px; height: 34px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--card-edge);
+    border-radius: 10px;
+    background: #10251d;
+    color: var(--gold);
+    cursor: pointer;
+    transition: background .12s;
+  }
+  .foot-ic .ic { width: 17px; height: 17px; }
+  .foot-ic:active { background: #16362a; }
 
   /* ---------- stats screen ---------- */
   .stat-highlights {
@@ -494,7 +567,14 @@
     padding: 14px;
     text-align: center;
   }
-  .stat-tile .st-icon { font-size: 22px; }
+  .stat-tile .st-icon { height: 26px; display: flex; align-items: center; justify-content: center; }
+  .stat-tile .tile-ic { width: 26px; height: 26px; color: var(--gold); }
+  .stat-tile .tile-seven {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 7px;
+    background: var(--gold); color: #2a1e00;
+    font-family: var(--font-num); font-weight: 800; font-size: 17px;
+  }
   .stat-tile .st-label {
     font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
     color: var(--cream-dim); font-weight: 700; margin: 4px 0 6px;
@@ -554,6 +634,91 @@
     font-variant-numeric: tabular-nums; color: var(--cream);
   }
 
+  /* ---------- segmented control (coach style) ---------- */
+  .sort-tabs { display: flex; gap: 6px; }
+  .sort-tab {
+    flex: 1;
+    padding: 9px 6px;
+    border: 1px solid var(--card-edge);
+    border-radius: 11px;
+    background: transparent;
+    color: var(--cream-dim);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .4px;
+    cursor: pointer;
+    transition: background .12s, color .12s, border-color .12s;
+  }
+  .sort-tab.on { background: #16362a; color: var(--gold); border-color: var(--gold-deep); }
+
+  /* persistent tab bar shared by Stats / Profiles / Past games / Lab */
+  .info-tabs { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .info-tab {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 13px; border-radius: 999px;
+    border: 1px solid var(--card-edge); background: #10251d;
+    color: var(--cream-dim); font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: background .12s, color .12s, border-color .12s;
+  }
+  .info-tab .ic { width: 15px; height: 15px; color: var(--gold); }
+  .info-tab.on { background: linear-gradient(180deg, var(--gold) 0%, var(--gold-deep) 100%); color: #2a1e00; border-color: var(--gold-deep); }
+  .info-tab.on .ic { color: #2a1e00; }
+  .info-close {
+    margin-left: auto; padding: 9px 15px; border-radius: 999px;
+    border: 1px solid var(--card-edge); background: #16362a;
+    color: var(--cream); font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .info-close:active { background: #1d4234; }
+
+  .segmented { display: flex; gap: 6px; }
+  .seg {
+    flex: 1;
+    padding: 11px 6px;
+    border: 1px solid var(--card-edge);
+    border-radius: 11px;
+    background: #0c2019;
+    color: var(--cream-dim);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .12s, color .12s, border-color .12s;
+  }
+  .seg:active { transform: scale(.98); }
+  .seg.on {
+    background: linear-gradient(180deg, var(--gold) 0%, var(--gold-deep) 100%);
+    color: #2a1e00;
+    border-color: var(--gold-deep);
+  }
+  .seg-note { font-size: 12px; color: var(--cream-dim); line-height: 1.5; margin: 10px 0 0; }
+  .err { font-size: 13px; font-weight: 600; color: var(--danger); margin: 10px 0 0; }
+  .data-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
+  .data-actions .ic-btn { cursor: pointer; }
+
+  /* ---------- strategy lab ---------- */
+  .lab-sub {
+    margin: 22px 0 0; padding-top: 16px;
+    border-top: 1px solid var(--card-edge);
+    font-size: 13px; font-weight: 800; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--gold);
+  }
+  .lab-intro { font-size: 13px; color: var(--cream-dim); line-height: 1.6; margin: 0 0 14px; }
+  .lab-intro b { color: var(--cream); }
+  .lab-table td, .lab-table th { padding: 8px 6px; font-size: 13px; }
+  .lab-table td:not(.nm) { text-align: center; }
+  .lab-table th:not(:first-child) { text-align: center; }
+  .lab-table td.nm { font-size: 12.5px; white-space: nowrap; }
+  .lab-table .hot  { color: var(--safe); font-weight: 800; }
+  .lab-table .warm { color: #a9d6b6; font-weight: 700; }
+  .lab-table .cold { color: var(--danger); }
+  .lab-table tr.lab-best td { background: rgba(232,194,90,.10); }
+  .lab-table tr.lab-best td.nm { color: var(--gold); }
+  .lab-table tr.lab-fair td { color: #7f938a; border-top: 1px solid var(--card-edge); font-style: italic; }
+  .lab-takeaways { margin-top: 16px; font-size: 13px; color: var(--cream-dim); line-height: 1.6; }
+  .lab-takeaways p { margin: 0 0 6px; }
+  .lab-takeaways b { color: var(--cream); }
+  .lab-takeaways ul { margin: 0; padding-left: 18px; }
+  .lab-takeaways li { margin-bottom: 7px; }
+
   /* =========================================================
      Responsive layouts — kept LAST so they win the cascade
      over the base component styles above.
@@ -563,6 +728,7 @@
      The panes dissolve (display: contents) so all children order in one column. */
   @media (max-width: 759px) {
     body[data-screen="game"] .brand { display: none; }
+    .brand-logo { height: 78px; }
     body[data-screen="game"] .app {
       height: 100dvh;
       max-width: 100%;
@@ -577,16 +743,21 @@
     .g-foot .link-btn { padding: 2px 4px; font-size: 12px; }
     .g-round { order: 1; padding: 8px 14px; }
     .roller  { font-size: 12px; margin-bottom: 6px; }
+    .coach   { padding: 11px 8px 7px; margin: 4px 0 7px; }
+    .coach .coach-verb { font-size: 14px; }
+    .coach .coach-verb .ic { width: 15px; height: 15px; }
+    .coach .coach-why  { font-size: 11px; }
     .g-pot   { order: 2; }
     #banner  { order: 3; padding: 9px; font-size: 14px; }
-    #gamePlayers { order: 4; flex: 1 1 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-gutter: stable; }
-    .g-calc  { order: 5; gap: 6px; flex: none; }
+    .sort-tabs { order: 4; flex: none; }
+    .sort-tab { padding: 7px 6px; font-size: 12px; }
+    #gamePlayers { order: 5; flex: 1 1 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-gutter: stable; }
+    .g-calc  { order: 6; gap: 6px; flex: none; }
 
     /* condense the pot */
     .pot-card   { padding: 8px 14px; }
     .pot-value  { font-size: 38px; margin: 0; }
     .phase-hint { min-height: 0; font-size: 11px; }
-    .last-roll  { min-height: 0; font-size: 11px; margin-top: 2px; }
 
     /* short keypad — small, tight keys */
     .keypad-card { padding: 6px; }
@@ -597,20 +768,29 @@
     .btn-primary { padding: 12px; font-size: 16px; }
     .undo-btn   { padding: 6px 12px; font-size: 12px; }
 
-    /* compact player rows so ~10 fit */
-    .players  { gap: 6px; }
-    .p-card   { padding: 7px 11px; border-radius: 11px; gap: 10px; }
-    .p-name   { font-size: 14px; }
-    .p-sub    { font-size: 11px; }
-    .p-score  { font-size: 16px; }
-    .bank-btn, .status-tag { width: 82px; height: 34px; font-size: 11px; }
+    /* compact player rows so ~10 fit before scrolling */
+    .players  { gap: 4px; }
+    .p-card   { padding: 3px 10px; border-radius: 9px; gap: 8px; }
+    .p-name   { font-size: 13px; }
+    .p-sub    { font-size: 10px; margin-top: 0; }
+    .p-right  { gap: 7px; }
+    .p-earned, .p-advice { font-size: 10px; }
+    .p-gap    { font-size: 11px; width: 46px; }
+    .p-score  { font-size: 15px; width: 56px; }
+    .lock-btn, .status-tag { width: 76px; height: 26px; font-size: 10px; }
+    .info-tab { padding: 8px 11px; }
+    .info-tab span { display: none; }   /* icon-only tabs on phones */
   }
 
   /* DESKTOP: two independent columns — players left, calculator right (sticks to top) */
   @media (min-width: 760px) {
     .app { max-width: 900px; }
-    #setup, #over {                          /* keep setup / results narrow + centered */
-      width: 100%; max-width: 460px;
+    #setup, #over, #stats, #history, #profiles {   /* keep these screens narrow + centered */
+      width: 100%; max-width: 520px;
+      margin-left: auto; margin-right: auto;
+    }
+    #lab {                                    /* wider so the results table fits without side-scroll */
+      width: 100%; max-width: 860px;
       margin-left: auto; margin-right: auto;
     }
     .game-grid { flex-direction: row; align-items: flex-start; gap: 16px; }
@@ -620,11 +800,76 @@
 </style>
 </head>
 <body>
+
+<!-- icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chip" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+    <g stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 6.6v10.8"/>
+      <path d="M14.7 9.1c-.6-.9-1.6-1.4-2.7-1.4-1.5 0-2.7.8-2.7 2.1 0 1.3 1.2 1.8 2.7 2.1 1.6.3 2.9.8 2.9 2.2 0 1.3-1.3 2.2-2.9 2.2-1.2 0-2.2-.5-2.8-1.4"/>
+    </g>
+  </symbol>
+  <symbol id="i-die" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+    <g stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="5" y="5" width="14" height="14" rx="3"/>
+      <circle cx="9" cy="9" r="1.1" fill="currentColor" stroke="none"/>
+      <circle cx="15" cy="9" r="1.1" fill="currentColor" stroke="none"/>
+      <circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/>
+      <circle cx="9" cy="15" r="1.1" fill="currentColor" stroke="none"/>
+      <circle cx="15" cy="15" r="1.1" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+    <g stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 17h14"/>
+      <path d="M6 17 5 8l4.25 4L12 6l2.75 6L19 8l-1 9"/>
+      <path d="M8 20h8"/>
+      <circle cx="12" cy="6" r="1" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+    <g stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 5h8v5a4 4 0 0 1-8 0V5z"/>
+      <path d="M8 7H5.5A2.5 2.5 0 0 0 8 12"/>
+      <path d="M16 7h2.5A2.5 2.5 0 0 1 16 12"/>
+      <path d="M12 14v3M9 20h6M10 17h4"/>
+    </g>
+  </symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+    <g stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 19h14"/>
+      <rect x="6" y="12" width="3" height="7" rx="1"/>
+      <rect x="11" y="8" width="3" height="11" rx="1"/>
+      <rect x="16" y="5" width="3" height="14" rx="1"/>
+    </g>
+  </symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+    <g stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="8"/>
+      <path d="M12 8v4l3 2"/>
+      <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+    <g stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 4h4"/>
+      <path d="M10.5 4v5.2L6.4 17a2 2 0 0 0 1.8 3h7.6a2 2 0 0 0 1.8-3l-4.1-7.8V4"/>
+      <path d="M8.3 16h7.4"/>
+      <circle cx="10" cy="18" r=".75" fill="currentColor" stroke="none"/>
+      <circle cx="14" cy="18" r=".75" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+</svg>
+
 <div class="app">
 
-  <div class="brand">
-    <h1>Dicey</h1>
-    <span class="sub">push your luck</span>
+  <div class="brand" id="brand">
+    <img class="brand-logo" id="brandLogo" src="logo.png" alt="Cash Out">
+    <svg class="ic brand-ic" id="brandIcon"><use id="brandUse" href="#i-die"/></svg>
+    <div class="brand-text" id="brandText">
+      <h1 id="brandName">Cash Out</h1>
+    </div>
   </div>
 
   <!-- ============ SETUP ============ -->
@@ -641,19 +886,31 @@
     <div class="card" style="margin-top:16px;">
       <p class="label">Players</p>
       <div id="playerList"></div>
-      <button class="add-player" id="addPlayer">+ Add player</button>
+      <p class="err hidden" id="nameErr"></p>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <p class="label">Coach style</p>
+      <div class="segmented" id="aggWrap">
+        <button class="seg" data-agg="0">Cautious</button>
+        <button class="seg" data-agg="1">Balanced</button>
+        <button class="seg" data-agg="2">Bold</button>
+      </div>
+      <p class="seg-note" id="aggNote"></p>
     </div>
 
     <button class="btn-primary" id="startBtn" style="margin-top:16px;">Start game</button>
-    <button class="link-btn" id="historyBtn" style="display:block; margin:10px auto 0;">📜 Past games</button>
+    <button class="link-btn ic-btn" id="profilesBtn" style="margin:12px auto 0;"><svg class="ic"><use href="#i-crown"/></svg> Player profiles</button>
+    <button class="link-btn ic-btn" id="historyBtn" style="margin:8px auto 0;"><svg class="ic"><use href="#i-clock"/></svg> Past games</button>
+    <button class="link-btn ic-btn" id="labBtn" style="margin:8px auto 0;"><svg class="ic"><use href="#i-flask"/></svg> Strategy lab</button>
 
     <details style="margin-top:14px;">
       <summary>How to play</summary>
-      <div class="rules" style="margin-top:10px;">
-        Each round the whole table shares one growing <b>pot</b>. Roll the dice to build it, then <b>Bank</b> to lock the current pot into your score — banked players are safe for the rest of the round.<br><br>
+      <div class="rules" id="rulesBody" style="margin-top:10px;">
+        Each round the whole table shares one growing <b>pot</b>. Roll the dice to build it, then <b>Cash out</b> to secure the current pot into your score — cashed-out players are safe for the rest of the round.<br><br>
         <b>Rolls 1–3:</b> dice add to the pot. A <b>7 is worth 70</b>. Doubles just count their normal total.<br>
-        <b>Roll 4 onward:</b> a <b>7 wipes the pot</b> and ends the round — anyone who hadn't banked gets nothing. <b>Doubles double</b> the whole pot.<br><br>
-        Round ends when a 7 busts it or everyone has banked. Most points after all rounds wins.
+        <b>Roll 4 onward:</b> a <b>7 wipes the pot</b> and ends the round — anyone who hadn't cashed out gets nothing. <b>Doubles double</b> the whole pot.<br><br>
+        Round ends when a 7 busts it or everyone has cashed out. Most points after all rounds wins.
       </div>
     </details>
   </section>
@@ -663,19 +920,26 @@
     <div class="game-grid">
 
       <div class="pane pane-left">
-        <div class="card g-round">
+        <div class="g-round">
           <div class="round-status">
             <span class="r">Round <b id="curRound">1</b> / <span id="totRound">15</span></span>
-            <div class="rolls-track" id="rollsTrack"></div>
             <button class="undo-btn" id="undoBtn" title="Undo last entry" aria-label="Undo last entry" disabled>Undo</button>
           </div>
+        </div>
+
+        <div class="sort-tabs" id="sortTabs">
+          <button class="sort-tab" data-sort="rank">Rank</button>
+          <button class="sort-tab" data-sort="turn">Turn order</button>
         </div>
 
         <div class="players" id="gamePlayers"></div>
 
         <div class="g-foot">
-          <button class="link-btn" id="statsBtn">📊 Stats</button>
-          <button class="link-btn" id="quitBtn">Quit to setup</button>
+          <button class="foot-ic" id="statsBtn" title="Stats" aria-label="Stats"><svg class="ic"><use href="#i-chart"/></svg></button>
+          <button class="foot-ic" id="gProfilesBtn" title="Player profiles" aria-label="Player profiles"><svg class="ic"><use href="#i-crown"/></svg></button>
+          <button class="foot-ic" id="gHistoryBtn" title="Past games" aria-label="Past games"><svg class="ic"><use href="#i-clock"/></svg></button>
+          <button class="foot-ic" id="gLabBtn" title="Strategy lab" aria-label="Strategy lab"><svg class="ic"><use href="#i-flask"/></svg></button>
+          <button class="link-btn" id="quitBtn">Quit</button>
         </div>
       </div>
 
@@ -683,7 +947,6 @@
         <div class="card pot-card g-pot">
           <div class="pot-value" id="potValue">0</div>
           <div class="phase-hint" id="phaseHint">Rolls 1–3 · sevens are worth 70</div>
-          <div class="last-roll" id="lastRoll">Roll the dice, then tap your total</div>
         </div>
 
         <div id="banner" class="hidden"></div>
@@ -693,7 +956,6 @@
             <div class="roller" id="rollerLabel"></div>
             <div class="keypad" id="keypad"></div>
           </div>
-          <button class="btn-primary hidden" id="nextRoundBtn">Next round</button>
         </div>
       </div>
 
@@ -708,22 +970,43 @@
     </div>
     <button class="btn-primary" id="viewStatsBtn" style="margin-top:16px;">View stats</button>
     <button class="btn-primary ghost" id="rematchBtn" style="margin-top:10px;">Play again</button>
-    <button class="link-btn" id="overHistoryBtn" style="display:block; margin:10px auto 0;">📜 Past games</button>
+    <button class="link-btn ic-btn" id="overHistoryBtn" style="margin:10px auto 0;"><svg class="ic"><use href="#i-clock"/></svg> Past games</button>
     <button class="link-btn" id="newGameBtn" style="align-self:center; margin-top:4px; display:block; margin-left:auto; margin-right:auto;">New game &amp; players</button>
   </section>
 
   <!-- ============ HISTORY ============ -->
   <section id="history" class="hidden">
+    <div class="info-tabs-slot"></div>
     <div class="card">
       <p class="label" style="text-align:center; color:var(--gold);">Past games</p>
       <div id="historyList"></div>
     </div>
-    <button class="btn-primary" id="historyBackBtn" style="margin-top:16px;">Back</button>
-    <button class="link-btn" id="clearHistoryBtn" style="display:block; margin:10px auto 0;">Clear history</button>
+    <button class="link-btn" id="clearHistoryBtn" style="display:block; margin:12px auto 0;">Clear history</button>
+  </section>
+
+  <!-- ============ PROFILES ============ -->
+  <section id="profiles" class="hidden">
+    <div class="info-tabs-slot"></div>
+    <div class="card">
+      <p class="label" style="text-align:center; color:var(--gold);">Player profiles</p>
+      <p class="stat-note" style="margin:0 0 14px;">Lifetime totals per name, saved on this device automatically. <b>Avg cash</b> = the pot they typically cash out at (their real aggression). <b>Bust%</b> = share of rounds they got wiped.</p>
+      <div class="stat-table-wrap">
+        <table class="stat-table" id="profileTable"></table>
+      </div>
+      <p class="stat-note hidden" id="profilesEmpty" style="text-align:center;">No games recorded yet — finish a game and profiles build automatically.</p>
+      <div class="data-actions">
+        <button class="ic-btn" id="autoSaveBtn">Auto-save to a file…</button>
+        <button class="ic-btn" id="exportBtn">Export data</button>
+        <button class="ic-btn" id="importBtn">Import data</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+    </div>
+    <button class="link-btn" id="clearProfilesBtn" style="display:block; margin:12px auto 0;">Clear profiles</button>
   </section>
 
   <!-- ============ STATS ============ -->
   <section id="stats" class="hidden">
+    <div class="info-tabs-slot"></div>
     <div class="card">
       <p class="label" style="text-align:center; color:var(--gold);">Roll stats</p>
       <div class="stat-highlights" id="statHighlights"></div>
@@ -732,7 +1015,26 @@
       </div>
       <p class="stat-note">Doubles counts rolls from #4 on (when the pot doubles). Streak = most rolls in a row without busting.</p>
     </div>
-    <button class="btn-primary" id="statsBackBtn" style="margin-top:16px;">Back</button>
+  </section>
+
+  <!-- ============ STRATEGY LAB ============ -->
+  <section id="lab" class="hidden">
+    <div class="info-tabs-slot"></div>
+    <div class="card">
+      <p class="label" style="text-align:center; color:var(--gold);">Strategy lab</p>
+      <p class="lab-intro">I simulated <b>~1 million rounds</b> of these exact rules, pitting each play-style against <b>realistic tables</b> of 5–12 players — mostly cautious human bankers plus assorted behaviors. Here's how often each style <b>wins the game</b> (a fair share would be <b>100% ÷ players</b>).</p>
+      <div class="stat-table-wrap">
+        <table class="stat-table lab-table" id="labTable"></table>
+      </div>
+      <div class="lab-takeaways" id="labTakeaways"></div>
+
+      <p class="lab-sub">Human psychology, tested</p>
+      <p class="lab-intro" style="margin-top:4px;">I also simulated how people actually play. Edge = wins vs a fair share (1.0), at 6 and 10 players.</p>
+      <div class="stat-table-wrap">
+        <table class="stat-table lab-table" id="psychTable"></table>
+      </div>
+      <div class="lab-takeaways" id="psychTakeaways"></div>
+    </div>
   </section>
 
 </div>
@@ -748,17 +1050,132 @@
     round: 1,
     rollCount: 0,
     pot: 0,
-    banked: [],           // bool per player, reset each round
-    roundEarned: [],      // points banked THIS round (for display)
+    locked: [],           // bool per player, reset each round
+    roundEarned: [],      // points locked THIS round (for display)
     roundOver: false,
     busted: false,
     roller: 0,            // index of the player whose turn it is to roll
-    stats: []             // per player: {sevens, doubles, streak, maxStreak}
+    stats: [],            // per player: {sevens, doubles, streak, maxStreak}
+    aggression: 1,        // coach style: 0 cautious, 1 balanced, 2 bold
+    playerSort: "rank"    // "rank" (by score) or "turn" (play order)
   };
   var setupNames = [""];
   var history = [];   // snapshots for undo, cleared each round
 
   var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- secret theme toggle (tap the header logo) ----------
+  var THEME_KEY = "dicey.theme.v1";
+  var THEMES = [
+    { name: "Cash Out", verb: "Cash out", short: "Cash", ing: "cashing out", past: "cashed out", adj: "cashed-out", cashed: "Cashed", icon: "i-chip" },
+    { name: "Bank It",  verb: "Bank it",  short: "Bank", ing: "banking",      past: "banked",     adj: "banked",     cashed: "Banked", icon: "i-die"  }
+  ];
+  var themeIdx = 0;
+  try { themeIdx = parseInt(localStorage.getItem(THEME_KEY), 10) === 1 ? 1 : 0; } catch (e) { themeIdx = 0; }
+  function T() { return THEMES[themeIdx]; }
+  function rulesHTML() {
+    var t = T();
+    return 'Each round the whole table shares one growing <b>pot</b>. Roll the dice to build it, then <b>' + t.verb + '</b> to secure the current pot into your score — ' + t.adj + ' players are safe for the rest of the round.<br><br>' +
+      '<b>Rolls 1–3:</b> dice add to the pot. A <b>7 is worth 70</b>. Doubles just count their normal total.<br>' +
+      '<b>Roll 4 onward:</b> a <b>7 wipes the pot</b> and ends the round — anyone who hadn’t ' + t.past + ' gets nothing. <b>Doubles double</b> the whole pot.<br><br>' +
+      'Round ends when a 7 busts it or everyone has ' + t.past + '. Most points after all rounds wins.';
+  }
+  function applyTheme() {
+    var t = T();
+    document.title = t.name;
+    $("brandName").textContent = t.name;
+    $("brandUse").setAttribute("href", "#" + t.icon);
+    $("rulesBody").innerHTML = rulesHTML();
+    // Cash Out shows the image logo; Bank It falls back to the die + wordmark
+    var isCash = themeIdx === 0;
+    $("brandLogo").style.display = isCash ? "" : "none";
+    $("brandIcon").style.display = isCash ? "none" : "";
+    $("brandText").style.display = isCash ? "none" : "";
+    if (document.body.dataset.screen === "game") renderGame();   // refresh button/tag/coach words
+  }
+  function toggleTheme() {
+    themeIdx = themeIdx ? 0 : 1;
+    try { localStorage.setItem(THEME_KEY, themeIdx); } catch (e) {}
+    applyTheme();
+  }
+  $("brand").onclick = toggleTheme;   // secret: tap the logo to switch themes
+
+  // ---------- resume an in-progress game across reloads ----------
+  var GAME_KEY = "dicey.game.v1";
+  function saveGame() {
+    if (document.body.dataset.screen !== "game") return;
+    try {
+      localStorage.setItem(GAME_KEY, JSON.stringify({
+        s: {
+          rounds: state.rounds, players: state.players, round: state.round,
+          rollCount: state.rollCount, pot: state.pot, locked: state.locked,
+          roundEarned: state.roundEarned, roundOver: state.roundOver, busted: state.busted,
+          roller: state.roller, stats: state.stats, aggression: state.aggression, playerSort: state.playerSort
+        },
+        hist: history,
+        phaseHint: $("phaseHint").textContent
+      }));
+    } catch (e) {}
+  }
+  function clearSavedGame() { try { localStorage.removeItem(GAME_KEY); } catch (e) {} }
+  function resumeGame() {
+    var raw;
+    try { raw = JSON.parse(localStorage.getItem(GAME_KEY)); } catch (e) { return false; }
+    if (!raw || !raw.s || !raw.s.players || !raw.s.players.length) return false;
+    var s = raw.s;
+    state.rounds = s.rounds; state.players = s.players; state.round = s.round;
+    state.rollCount = s.rollCount; state.pot = s.pot; state.locked = s.locked;
+    state.roundEarned = s.roundEarned; state.roundOver = s.roundOver; state.busted = s.busted;
+    state.roller = s.roller; state.stats = s.stats;
+    state.aggression = (typeof s.aggression === "number") ? s.aggression : 1;
+    state.playerSort = s.playerSort || "rank";
+    history = raw.hist || [];
+    show("game");
+    buildRollsTrack();
+    $("totRound").textContent = state.rounds;
+    $("curRound").textContent = state.round;
+    $("phaseHint").textContent = raw.phaseHint || "";
+    updateUndoBtn();
+    refreshKeypad();
+    bumpPot();
+    renderGame();
+    if (state.roundOver) setTimeout(advanceRound, 500);   // finish a round-end we reloaded into
+    return true;
+  }
+
+  // ---------- info panel: one persistent tab bar for Stats/Profiles/History/Lab ----------
+  var infoReturn = "setup";
+  var INFO_TABS =
+    '<div class="info-tabs">' +
+      '<button class="info-tab" data-info="stats"><svg class="ic"><use href="#i-chart"/></svg><span>Stats</span></button>' +
+      '<button class="info-tab" data-info="profiles"><svg class="ic"><use href="#i-crown"/></svg><span>Profiles</span></button>' +
+      '<button class="info-tab" data-info="history"><svg class="ic"><use href="#i-clock"/></svg><span>Past games</span></button>' +
+      '<button class="info-tab" data-info="lab"><svg class="ic"><use href="#i-flask"/></svg><span>Lab</span></button>' +
+      '<button class="info-close" title="Close">Done</button>' +
+    '</div>';
+  function initInfoTabs() {
+    document.querySelectorAll(".info-tabs-slot").forEach(function (slot) { slot.innerHTML = INFO_TABS; });
+    document.querySelectorAll(".info-tab").forEach(function (b) {
+      b.onclick = function () { openInfo(b.dataset.info); };   // no origin change — keeps where you came from
+    });
+    document.querySelectorAll(".info-close").forEach(function (b) {
+      b.onclick = function () { show(infoReturn); };
+    });
+  }
+  function renderInfo(which) {
+    if (which === "stats") renderStats();
+    else if (which === "profiles") { renderProfiles(); refreshAutoSaveBtn(); }
+    else if (which === "history") renderHistory();
+    else if (which === "lab") renderLab();
+  }
+  function openInfo(which, from) {
+    if (from) infoReturn = from;
+    renderInfo(which);
+    show(which);
+    document.querySelectorAll(".info-tab").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.info === which);
+    });
+  }
 
   // ---------- SETUP: rounds stepper ----------
   function renderRounds() { $("roundsInput").value = state.rounds; }
@@ -771,6 +1188,23 @@
     if (!isNaN(n)) state.rounds = Math.min(99, Math.max(1, n));
   };
   $("roundsInput").onblur = function () { renderRounds(); };   // normalize (clamp / restore)
+
+  // ---------- SETUP: coach style (aggression dial) ----------
+  var AGG_NOTE = [
+    "Cashes out around a pot of ~120 — steadier and fewer busts, but the sims say it wins the least.",
+    "Cashes out around a pot of ~185 — a middle path between playing safe and pushing.",
+    "Pushes toward ~270 before cashing — strongest against a typical cautious table, but expect more busts."
+  ];
+  function renderAgg() {
+    var segs = $("aggWrap").querySelectorAll(".seg");
+    segs.forEach(function (b) {
+      b.classList.toggle("on", parseInt(b.dataset.agg, 10) === state.aggression);
+    });
+    $("aggNote").textContent = AGG_NOTE[state.aggression];
+  }
+  $("aggWrap").querySelectorAll(".seg").forEach(function (b) {
+    b.onclick = function () { state.aggression = parseInt(b.dataset.agg, 10); renderAgg(); };
+  });
 
   // ---------- SETUP: players ----------
   function renderPlayerInputs() {
@@ -791,31 +1225,81 @@
         if (v.length) v = v.charAt(0).toUpperCase() + v.slice(1);
         input.value = v;
         setupNames[i] = v;
+        validateNames();
       };
       input.onkeydown = function (e) {
-        if (e.key === "Enter") { e.preventDefault(); addPlayer(); }
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (input.value.trim() !== "") addPlayerAfter(i);   // ignore Enter on a blank field
+          return;
+        }
+        // Backspace/Delete on an already-empty line removes it and hops up to
+        // the previous player (cursor at the end). Never removes the first line.
+        if ((e.key === "Backspace" || e.key === "Delete") && input.value === "" && i > 0) {
+          e.preventDefault();
+          setupNames.splice(i, 1);
+          renderPlayerInputs();
+          var inputs = $("playerList").querySelectorAll("input");
+          var prev = inputs[i - 1];
+          if (prev) {
+            prev.focus();
+            var end = prev.value.length;
+            try { prev.setSelectionRange(end, end); } catch (err) {}
+          }
+        }
       };
       row.appendChild(input);
+
+      var add = document.createElement("button");
+      add.className = "add";
+      add.textContent = "+";
+      add.setAttribute("aria-label", "Add player");
+      add.onclick = function () { addPlayerAfter(i); };
+      row.appendChild(add);
 
       if (setupNames.length > 1) {
         var del = document.createElement("button");
         del.className = "del";
         del.textContent = "×";
+        del.setAttribute("aria-label", "Remove player");
         del.onclick = function () { setupNames.splice(i, 1); renderPlayerInputs(); };
         row.appendChild(del);
       }
       list.appendChild(row);
     });
+    validateNames();
   }
-  function addPlayer() {
-    setupNames.push("");
+  function addPlayerAfter(i) {
+    setupNames.splice(i + 1, 0, "");
     renderPlayerInputs();
     var inputs = $("playerList").querySelectorAll("input");
-    if (inputs.length) inputs[inputs.length - 1].focus();
+    if (inputs[i + 1]) inputs[i + 1].focus();
   }
-  $("addPlayer").onclick = addPlayer;
+
+  // live duplicate check — reds out every field sharing a name; returns true if all clear
+  function validateNames() {
+    var inputs = $("playerList").querySelectorAll("input");
+    var vals = [], counts = {};
+    inputs.forEach(function (inp) {
+      var v = inp.value.trim().toLowerCase();
+      vals.push(v);
+      if (v) counts[v] = (counts[v] || 0) + 1;
+    });
+    var dupeName = "";
+    inputs.forEach(function (inp, i) {
+      var isDupe = vals[i] && counts[vals[i]] > 1;
+      inp.classList.toggle("dupe", isDupe);
+      if (isDupe) dupeName = inp.value.trim();
+    });
+    if (dupeName) { showNameErr("Two players can't share a name — “" + dupeName + "” is used more than once."); return false; }
+    clearNameErr();
+    return true;
+  }
 
   // ---------- start ----------
+  function clearNameErr() { $("nameErr").classList.add("hidden"); }
+  function showNameErr(msg) { $("nameErr").textContent = msg; $("nameErr").classList.remove("hidden"); }
+
   $("startBtn").onclick = function () {
     var names = setupNames
       .map(function (n) { return n.trim(); })
@@ -823,11 +1307,12 @@
     if (names.length === 0) {
       names = setupNames.map(function (_, i) { return "Player " + (i + 1); });
     }
+    if (!validateNames()) return;   // block start while any duplicate is flagged
     state.players = names.map(function (n) { return { name: n, score: 0 }; });
     state.round = 1;
     state.roller = 0;
     state.stats = names.map(function () {
-      return { sevens: 0, doubles: 0, streak: 0, maxStreak: 0 };
+      return { sevens: 0, doubles: 0, streak: 0, maxStreak: 0, cashSum: 0, cashCount: 0, busts: 0 };
     });
     startRound();
     show("game");
@@ -836,7 +1321,7 @@
   };
 
   function show(which) {
-    ["setup", "game", "over", "stats", "history"].forEach(function (s) {
+    ["setup", "game", "over", "stats", "history", "lab", "profiles"].forEach(function (s) {
       $(s).classList.toggle("hidden", s !== which);
     });
     document.body.dataset.screen = which;
@@ -847,52 +1332,25 @@
   function startRound() {
     state.rollCount = 0;
     state.pot = 0;
-    state.banked = state.players.map(function () { return false; });
+    state.locked = state.players.map(function () { return false; });
     state.roundEarned = state.players.map(function () { return 0; });
     state.roundOver = false;
     state.busted = false;
     history = [];
     updateUndoBtn();
-    $("nextRoundBtn").classList.add("hidden");
     refreshKeypad();
-    $("lastRoll").textContent = "Roll the dice, then tap your total";
     hideBanner();
     $("totRound").textContent = state.rounds;
     $("curRound").textContent = state.round;
   }
 
-  function buildRollsTrack() {
-    var track = $("rollsTrack");
-    track.innerHTML = "";
-    for (var i = 1; i <= 3; i++) track.appendChild(dot(i));
-    var sep = document.createElement("span");
-    sep.className = "roll-sep";
-    track.appendChild(sep);
-    // a single red circle marks the danger zone from roll 4 onward
-    track.appendChild(dot(4, true));
-    function dot(n, danger) {
-      var d = document.createElement("span");
-      d.className = "roll-dot";
-      d.dataset.n = n;
-      d.dataset.danger = danger ? "1" : "";
-      return d;
-    }
-  }
-
-  function updateRollsTrack() {
-    var dots = $("rollsTrack").querySelectorAll(".roll-dot");
-    dots.forEach(function (d) {
-      var n = parseInt(d.dataset.n, 10);
-      d.classList.remove("safe", "danger", "pulse");
-      if (n <= state.rollCount) {
-        d.classList.add(n <= 3 ? "safe" : "danger");
-      }
-      if (n === state.rollCount) d.classList.add("pulse");
-    });
-  }
+  // roll-dots removed — the red 7 key signals the danger round. Kept as no-ops
+  // so existing call sites don't need touching.
+  function buildRollsTrack() {}
+  function updateRollsTrack() {}
 
   // ---------- undo ----------
-  // snapshot the full round state BEFORE a roll or bank, so undo can rewind
+  // snapshot the full round state BEFORE a roll or lock, so undo can rewind
   // step by step all the way back to the start of the round.
   function snapshot() {
     history.push({
@@ -900,14 +1358,13 @@
       rollCount: state.rollCount,
       roundOver: state.roundOver,
       busted: state.busted,
-      banked: state.banked.slice(),
+      locked: state.locked.slice(),
       roundEarned: state.roundEarned.slice(),
       scores: state.players.map(function (p) { return p.score; }),
       roller: state.roller,
       stats: state.stats.map(function (x) {
-        return { sevens: x.sevens, doubles: x.doubles, streak: x.streak, maxStreak: x.maxStreak };
+        return { sevens: x.sevens, doubles: x.doubles, streak: x.streak, maxStreak: x.maxStreak, cashSum: x.cashSum, cashCount: x.cashCount, busts: x.busts };
       }),
-      lastRollHTML: $("lastRoll").innerHTML,
       phaseHint: $("phaseHint").textContent
     });
     updateUndoBtn();
@@ -924,17 +1381,14 @@
     state.rollCount = s.rollCount;
     state.roundOver = s.roundOver;      // always false — actions only happen mid-round
     state.busted = s.busted;
-    state.banked = s.banked.slice();
+    state.locked = s.locked.slice();
     state.roundEarned = s.roundEarned.slice();
     state.players.forEach(function (p, i) { p.score = s.scores[i]; });
     state.roller = s.roller;
     state.stats = s.stats.map(function (x) {
-      return { sevens: x.sevens, doubles: x.doubles, streak: x.streak, maxStreak: x.maxStreak };
+      return { sevens: x.sevens, doubles: x.doubles, streak: x.streak, maxStreak: x.maxStreak, cashSum: x.cashSum, cashCount: x.cashCount, busts: x.busts };
     });
-    $("lastRoll").innerHTML = s.lastRollHTML;
     $("phaseHint").textContent = s.phaseHint;
-    // undoing may rewind past a round-ending roll — clear the end-of-round UI
-    $("nextRoundBtn").classList.add("hidden");
     hideBanner();
     refreshKeypad();                    // re-enables keypad + doubles for the restored roll count
     bumpPot();
@@ -982,12 +1436,12 @@
     $("dblToggle").disabled = !doublesActive();
   }
 
-  // advance the roll to the next player who hasn't banked yet
+  // advance the roll to the next player who hasn't locked yet
   function advanceRoller() {
     var n = state.players.length;
     for (var k = 1; k <= n; k++) {
       var idx = (state.roller + k) % n;
-      if (!state.banked[idx]) { state.roller = idx; return; }
+      if (!state.locked[idx]) { state.roller = idx; return; }
     }
   }
 
@@ -1005,7 +1459,6 @@
     state.pot *= 2;
     st.doubles++;
     bumpStreak(st);
-    $("lastRoll").innerHTML = 'Rolled <span class="dbl-flag">doubles · pot ×2</span>';
     $("phaseHint").textContent = "Doubles! Pot doubled";
     advanceRoller();
     bumpPot();
@@ -1043,8 +1496,6 @@
     if (busted) st.streak = 0;
     else bumpStreak(st);
 
-    $("lastRoll").textContent = "Rolled " + num;
-
     if (busted) { endRound(true); return; }
 
     $("phaseHint").textContent = hint;
@@ -1064,17 +1515,19 @@
     pv.classList.add("bump");
   }
 
-  // ---------- banking ----------
-  function bank(i) {
-    if (state.roundOver || state.banked[i]) return;
+  // ---------- locking ----------
+  function lock(i) {
+    if (state.roundOver || state.locked[i]) return;
     snapshot();
-    state.banked[i] = true;
+    state.locked[i] = true;
     state.roundEarned[i] = state.pot;
     state.players[i].score += state.pot;
-    if (i === state.roller) advanceRoller();   // banked players stop rolling
+    state.stats[i].cashSum += state.pot;       // profile: track cash-out pot sizes
+    state.stats[i].cashCount += 1;
+    if (i === state.roller) advanceRoller();   // locked players stop rolling
     renderGame();
-    // everyone banked -> round ends (no bust)
-    if (state.banked.every(function (b) { return b; })) endRound(false);
+    // everyone locked -> round ends (no bust)
+    if (state.locked.every(function (b) { return b; })) endRound(false);
   }
 
   function endRound(busted) {
@@ -1083,20 +1536,21 @@
     updateRollsTrack();
     renderGame();
 
-    // no message box — the red pot + Busted tags + Next round button say it all
+    // no message box — the red pot + Busted tags say it all
     if (busted) {
       $("potValue").textContent = "0";
       $("potValue").classList.add("zero");
+      state.players.forEach(function (_, i) {   // profile: who got wiped this round
+        if (!state.locked[i]) state.stats[i].busts += 1;
+      });
     }
     $("phaseHint").textContent = "";
 
-    // wait for the user — advance only when they tap Next round
-    var btn = $("nextRoundBtn");
-    btn.textContent = state.round >= state.rounds ? "See final results" : "Next round";
-    btn.classList.remove("hidden");
+    // auto-advance to the next round (or the results screen) after a brief beat
+    setTimeout(advanceRound, busted ? 650 : 150);
   }
 
-  $("nextRoundBtn").onclick = function () {
+  function advanceRound() {
     if (state.round >= state.rounds) { gameOver(); return; }
     state.round++;
     startRound();
@@ -1104,34 +1558,117 @@
     bumpPot();
     $("phaseHint").textContent = "Rolls 1–3 · sevens are worth 70";
     renderGame();
-  };
+  }
 
   // ---------- banner (kept hidden; only hideBanner is used) ----------
   function hideBanner() { $("banner").classList.add("hidden"); }
 
   // ---------- render players in game ----------
+  // ---------- roll / lock suggestion (the "coach") ----------
+  // Tuned from a Monte-Carlo tournament of these exact rules (see Strategy Lab).
+  // Key finding: every danger-zone roll is +EV (the 1/6 double cancels the 1/6
+  // seven, plus ~+7 on normal rolls), so aggression wins — win-rate peaks around
+  // a lock target of ~240 and conservative play loses. So the coach defaults to
+  // ROLL and only says LOCK to clinch/secure a winning position or bank a monster.
+  function coachTarget() {
+    // "push-to" pot by style, tuned from the tournament: win-rate keeps rising
+    // with aggression and plateaus near ~240, so Bold sits at the plateau,
+    // Balanced is a middle path, Cautious trades win-rate for fewer busts.
+    // Bigger tables need a bigger pot to win, so nudge up with player count.
+    var base = [120, 185, 270][state.aggression];
+    return base + (state.players.length - 6) * 6;
+  }
+
+  function computeSuggestion(i) {
+    var rollNext = state.rollCount + 1;
+    var pot = state.pot;
+    var my = state.players[i].score;
+
+    var topOther = 0;
+    state.players.forEach(function (p, idx) {
+      if (idx !== i && p.score > topOther) topOther = p.score;
+    });
+
+    var roundsLeft = state.rounds - state.round;   // rounds AFTER this one
+    var afterLock = my + pot;
+
+    // Rolls 1-3 can never bust — locking now is strictly worse than rolling.
+    if (rollNext <= 3) {
+      return { action: "roll", bust: 0, why: "Rolls 1–3 can't bust — free points. Always roll." };
+    }
+
+    var bust = 17;   // 6/36 ≈ 16.7% every roll from #4 on
+
+    // Final round: it's purely about finishing position.
+    if (roundsLeft <= 0) {
+      if (pot === 0) return { action: "roll", bust: bust, why: "Last round, empty pot — nothing to lose." };
+      if (afterLock > topOther) return { action: "lock", bust: bust, why: "Last round — " + T().ing + " wins it. Take the win." };
+      return { action: "roll", bust: bust, why: "Last round — " + T().ing + " leaves you " + (topOther - afterLock + 1) + " short. You have to roll." };
+    }
+
+    // Near the end, protecting a lead finally pays (few rounds left to be caught).
+    // But protecting EARLY is a trap — sims show a lead is never safe mid-game.
+    if (roundsLeft <= 1) {
+      if (afterLock > topOther && pot > 25) {
+        return { action: "lock", bust: bust, why: "Near the end — " + T().ing + " keeps you in front. Protect it." };
+      }
+      if (afterLock <= topOther) {
+        return { action: "roll", bust: bust, why: "Near the end and not ahead — you have to push for the lead." };
+      }
+    }
+
+    // Situational push-to target (from the sims), adjusted for standing.
+    var target = coachTarget();
+    var deficit = topOther - my;
+    if (deficit > 0) target += Math.min(deficit, 150) * 0.4;    // behind → push even harder
+    else            target += Math.max(deficit, -150) * 0.25;   // ahead  → lock a little sooner
+    target = Math.round(target);
+
+    if (pot >= target) {
+      return { action: "lock", bust: bust, why: "Big pot (past ≈" + target + ") — take this one." };
+    }
+    return {
+      action: "roll", bust: bust,
+      why: deficit > 30 ? "You're behind — the odds favor rolling for a bigger pot." :
+                          "Odds favor rolling (push toward ≈" + target + ")."
+    };
+  }
+
+  // ---------- player sort tabs (rank vs turn order) ----------
+  function renderSortTabs() {
+    $("sortTabs").querySelectorAll(".sort-tab").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.sort === state.playerSort);
+    });
+  }
+  $("sortTabs").querySelectorAll(".sort-tab").forEach(function (b) {
+    b.onclick = function () { state.playerSort = b.dataset.sort; renderGame(); };
+  });
+
   function renderGame() {
     $("curRound").textContent = state.round;
     $("potValue").textContent = state.busted ? "0" : state.pot;
-    $("rollerLabel").textContent = state.roundOver
+    $("rollerLabel").innerHTML = state.roundOver
       ? ""
-      : "🎲 " + state.players[state.roller].name + "'s turn";
+      : '<svg class="ic"><use href="#i-die"/></svg> ' + escapeHtml(state.players[state.roller].name) + "'s turn";
 
     var leadScore = Math.max.apply(null, state.players.map(function (p) { return p.score; }));
     var wrap = $("gamePlayers");
     wrap.innerHTML = "";
 
-    // show players ranked by score, highest first (keep original index for state)
+    // order the rows: by score (rank) or by play order (turn) — keep original index
+    renderSortTabs();
     var order = state.players.map(function (_, i) { return i; });
-    order.sort(function (a, b) { return state.players[b].score - state.players[a].score; });
+    if (state.playerSort === "rank") {
+      order.sort(function (a, b) { return state.players[b].score - state.players[a].score; });
+    }
 
     order.forEach(function (i) {
       var p = state.players[i];
       var card = document.createElement("div");
       card.className = "p-card";
-      var isBanked = state.banked[i];
-      var isBusted = state.roundOver && state.busted && !isBanked;
-      if (isBanked) card.classList.add("banked");
+      var isLocked = state.locked[i];
+      var isBusted = state.roundOver && state.busted && !isLocked;
+      if (isLocked) card.classList.add("locked");
       if (isBusted) card.classList.add("busted");
       if (p.score === leadScore && leadScore > 0) card.classList.add("leader");
 
@@ -1144,40 +1681,44 @@
       if (p.score === leadScore && leadScore > 0) {
         var crown = document.createElement("span");
         crown.className = "crown";
-        crown.textContent = "👑";
+        crown.innerHTML = '<svg class="ic"><use href="#i-crown"/></svg>';
         nm.appendChild(crown);
       }
       info.appendChild(nm);
-
-      // secondary line under the name: this-round bank + gap to the leader
-      var subParts = [];
-      if (isBanked) {
-        subParts.push('<span class="this-round">+' + state.roundEarned[i] + ' this round</span>');
-      }
-      if (leadScore > 0) {
-        var gap = leadScore - p.score;
-        subParts.push(gap === 0
-          ? '<span class="lead-tag">leader</span>'
-          : '<span class="behind">−' + gap + ' back</span>');
-      }
-      if (subParts.length) {
-        var sub = document.createElement("div");
-        sub.className = "p-sub";
-        sub.innerHTML = subParts.join(" · ");
-        info.appendChild(sub);
-      }
       card.appendChild(info);
 
-      // running total, sits just left of the Bank it button
-      var scoreEl = document.createElement("div");
-      scoreEl.className = "p-score";
-      scoreEl.innerHTML = p.score + '<small>pts</small>';
-      card.appendChild(scoreEl);
+      // right cluster, all on one baseline: this-round gain, gap-to-leader, score
+      var gapTag = "";
+      if (leadScore > 0) {
+        var gap = leadScore - p.score;
+        gapTag = gap === 0
+          ? '<span class="lead-tag">leader</span>'
+          : '<span class="behind">−' + gap + '</span>';
+      }
+      // leftmost slot: cashed → what they banked; still in → live coach advice
+      var lead;
+      if (isLocked) {
+        lead = '<div class="p-earned">+' + state.roundEarned[i] + '</div>';
+      } else if (!isBusted && !state.roundOver) {
+        var adv = computeSuggestion(i);
+        lead = adv.action === "lock"
+          ? '<div class="p-advice adv-cash">' + T().short + '</div>'
+          : '<div class="p-advice adv-roll">Roll</div>';
+      } else {
+        lead = '<div class="p-advice"></div>';
+      }
+      var right = document.createElement("div");
+      right.className = "p-right";
+      right.innerHTML =
+        lead +
+        '<div class="p-gap">' + gapTag + '</div>' +
+        '<div class="p-score">' + p.score + '<small>pts</small></div>';
+      card.appendChild(right);
 
-      if (isBanked) {
+      if (isLocked) {
         var tag = document.createElement("span");
-        tag.className = "status-tag tag-banked";
-        tag.textContent = "Banked";
+        tag.className = "status-tag tag-locked";
+        tag.textContent = T().cashed;
         card.appendChild(tag);
       } else if (isBusted) {
         var tag2 = document.createElement("span");
@@ -1186,14 +1727,16 @@
         card.appendChild(tag2);
       } else {
         var btn = document.createElement("button");
-        btn.className = "bank-btn";
-        btn.textContent = "Bank it";
+        btn.className = "lock-btn";
+        btn.textContent = T().verb;
         btn.disabled = state.roundOver || state.rollCount === 0;
-        btn.onclick = function () { bank(i); };
+        btn.onclick = function () { lock(i); };
         card.appendChild(btn);
       }
       wrap.appendChild(card);
     });
+
+    saveGame();   // persist so a reload resumes this game
   }
 
   // ---------- game over ----------
@@ -1208,7 +1751,7 @@
     ranked.forEach(function (p, i) {
       var row = document.createElement("div");
       row.className = "stand-row" + (i === 0 ? " win" : "");
-      var medal = i === 0 ? "🏆" : (i + 1);
+      var medal = i === 0 ? '<svg class="ic rank-ic"><use href="#i-trophy"/></svg>' : (i + 1);
       row.innerHTML =
         '<div class="rank">' + medal + '</div>' +
         '<div class="stand-name">' + escapeHtml(p.name) + '</div>' +
@@ -1216,12 +1759,13 @@
       wrap.appendChild(row);
     });
     recordGame();
+    clearSavedGame();   // game's finished — don't resume it on reload
     show("over");
   }
 
-  // ---------- history (persisted in localStorage) ----------
+  // ---------- history + profiles (persisted in localStorage) ----------
   var HISTORY_KEY = "dicey.history.v1";
-  var historyReturn = "setup";
+  var PROFILES_KEY = "dicey.profiles.v1";
 
   function loadHistory() {
     try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; }
@@ -1230,6 +1774,14 @@
   function saveHistory(list) {
     try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list)); } catch (e) {}
   }
+  function loadProfiles() {
+    try { return JSON.parse(localStorage.getItem(PROFILES_KEY)) || {}; }
+    catch (e) { return {}; }
+  }
+  function saveProfiles(p) {
+    try { localStorage.setItem(PROFILES_KEY, JSON.stringify(p)); } catch (e) {}
+  }
+
   function recordGame() {
     var ranked = state.players.map(function (p, i) {
       return {
@@ -1243,6 +1795,34 @@
     list.unshift({ ts: Date.now(), rounds: state.rounds, players: ranked });
     if (list.length > 50) list = list.slice(0, 50);
     saveHistory(list);
+    updateProfiles();
+    autoSaveToFile();   // no-op unless a save file is linked
+  }
+
+  // accumulate lifetime per-player profiles (keyed by lowercase name)
+  function updateProfiles() {
+    var profs = loadProfiles();
+    var topScore = Math.max.apply(null, state.players.map(function (p) { return p.score; }));
+    var winners = state.players.filter(function (p) { return p.score === topScore; }).length || 1;
+    state.players.forEach(function (p, i) {
+      var key = p.name.trim().toLowerCase();
+      var s = state.stats[i];
+      var pr = profs[key] || { name: p.name, games: 0, wins: 0, points: 0, rounds: 0,
+                               sevens: 0, doubles: 0, bestStreak: 0, cashSum: 0, cashCount: 0, busts: 0 };
+      pr.name = p.name;                      // keep latest display capitalization
+      pr.games += 1;
+      pr.points += p.score;
+      pr.rounds += state.rounds;
+      pr.sevens += s.sevens;
+      pr.doubles += s.doubles;
+      pr.bestStreak = Math.max(pr.bestStreak, s.maxStreak);
+      pr.cashSum += s.cashSum;
+      pr.cashCount += s.cashCount;
+      pr.busts += s.busts;
+      if (p.score === topScore) pr.wins += 1 / winners;   // split ties
+      profs[key] = pr;
+    });
+    saveProfiles(profs);
   }
 
   function renderHistory() {
@@ -1258,7 +1838,7 @@
       var when = d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) +
                  " · " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
       var rows = rec.players.map(function (p, i) {
-        var medal = i === 0 ? "🏆" : (i + 1);
+        var medal = i === 0 ? '<svg class="ic rank-ic"><use href="#i-trophy"/></svg>' : (i + 1);
         return '<div class="hist-row"><span class="hr-rank">' + medal + '</span>' +
                '<span class="hr-name">' + escapeHtml(p.name) + '</span>' +
                '<span class="hr-score">' + p.score + '</span></div>';
@@ -1272,17 +1852,185 @@
     });
   }
 
-  function openHistory(from) {
-    historyReturn = from;
-    renderHistory();
-    show("history");
-  }
-  $("historyBtn").onclick = function () { openHistory("setup"); };
-  $("overHistoryBtn").onclick = function () { openHistory("over"); };
-  $("historyBackBtn").onclick = function () { show(historyReturn); };
+  $("historyBtn").onclick = function () { openInfo("history", "setup"); };
+  $("gHistoryBtn").onclick = function () { openInfo("history", "game"); };
+  $("overHistoryBtn").onclick = function () { openInfo("history", "over"); };
   $("clearHistoryBtn").onclick = function () {
     if (confirm("Clear all saved game history?")) { saveHistory([]); renderHistory(); }
   };
+
+  // ---------- strategy lab (Monte-Carlo results, win % vs a mixed table) ----------
+  // Rows = play style (lock target); columns = player count 5..12. Values are the
+  // % of games that style wins; fair share = 100/players (shown as its own row).
+  var LAB_NS = [5, 6, 7, 8, 9, 10, 11, 12];
+  // Win% vs a REALISTIC table (mostly cautious human bankers + assorted behaviors).
+  var LAB_ROWS = [
+    { label: "Conservative (cash ~90)",  win: [18, 14, 13, 9, 8, 8, 7, 6] },
+    { label: "Cautious (cash ~140)",     win: [30, 25, 22, 21, 19, 16, 14, 13] },
+    { label: "Balanced (cash ~180)",     win: [34, 28, 28, 24, 24, 19, 19, 16] },
+    { label: "Aggressive (cash ~240)",   win: [37, 34, 30, 25, 25, 21, 20, 18] },
+    { label: "Reckless (cash ~380)",     win: [44, 40, 39, 38, 37, 36, 36, 34], best: true }
+  ];
+  // Behavioral strategies — edge (win-rate ÷ fair share) at 6 and 10 players, same field.
+  var PSYCH_ROWS = [
+    { label: "Behind & late → go all-in",       e: [2.96, 3.60] },
+    { label: "Push, protect lead only at end",  e: [2.10, 2.65] },
+    { label: "Protect the lead all game",       e: [1.76, 2.04], mark: true },
+    { label: "Follow the crowd",                e: [1.16, 1.09] },
+    { label: "Fear a 7 is 'due' after a run",   e: [0.69, 0.70] },
+    { label: "Cash out at round numbers",       e: [0.44, 0.28] }
+  ];
+  function renderLab() {
+    var fair = LAB_NS.map(function (n) { return Math.round(100 / n); });
+    var head = "<thead><tr><th>Play style</th>" +
+      LAB_NS.map(function (n) { return "<th>" + n + "p</th>"; }).join("") + "</tr></thead>";
+    var body = "<tbody>";
+    LAB_ROWS.forEach(function (r) {
+      body += "<tr" + (r.best ? ' class="lab-best"' : "") + "><td class=\"nm\">" + r.label + "</td>";
+      r.win.forEach(function (w, k) {
+        var ratio = w / fair[k];                      // >1 beats fair share
+        var cls = ratio >= 1.6 ? "hot" : ratio >= 1.05 ? "warm" : ratio <= 0.6 ? "cold" : "";
+        body += '<td class="' + cls + '">' + w + '%</td>';
+      });
+      body += "</tr>";
+    });
+    body += '<tr class="lab-fair"><td class="nm">Fair share (1 ÷ players)</td>' +
+      fair.map(function (f) { return "<td>" + f + "%</td>"; }).join("") + "</tr></tbody>";
+    $("labTable").innerHTML = head + body;
+
+    $("labTakeaways").innerHTML =
+      "<p><b>What the simulations say</b></p>" +
+      "<ul>" +
+      "<li><b>Aggression wins.</b> Every roll from #4 on is slightly +EV — the 1-in-6 <i>double</i> cancels the 1-in-6 <i>seven</i>, and normal rolls still add points. So pushing beats cashing out early.</li>" +
+      "<li><b>The timider your table, the harder you push.</b> Against cautious opponents (most real tables) the best cash-out target is ~380+ — you out-push them and grab the monster pots they never wait for.</li>" +
+      "<li><b>But it's self-correcting:</b> if everyone at the table gets aggressive, big pots bust more and the edge shrinks back toward a ~240 target.</li>" +
+      "<li><b>The more players, the more aggression matters.</b> At 12 players, cashing out early wins ~6% (fair share ~8%); reckless play wins ~34% — over 4× its share.</li>" +
+      "<li><b>Rolls 1–3 are free</b> (no seven can bust) — never cash out during them.</li>" +
+      "<li><b>Endgame flips it:</b> on the last round, cash out the instant it puts you in front; otherwise keep rolling until you lead or bust.</li>" +
+      "</ul>";
+
+    // Psychology table
+    var pfair = [1, 1];  // edge is already normalized to fair share
+    var phead = "<thead><tr><th>How they play</th><th>6p</th><th>10p</th></tr></thead>";
+    var pbody = "<tbody>";
+    PSYCH_ROWS.forEach(function (r) {
+      pbody += "<tr" + (r.mark ? ' class="lab-best"' : "") + "><td class=\"nm\">" + r.label + "</td>";
+      r.e.forEach(function (e) {
+        var cls = e >= 1.15 ? "hot" : e >= 1.0 ? "warm" : e <= 0.8 ? "cold" : "";
+        pbody += '<td class="' + cls + '">' + e.toFixed(2) + '</td>';
+      });
+      pbody += "</tr>";
+    });
+    pbody += "</tbody>";
+    $("psychTable").innerHTML = phead + pbody;
+
+    $("psychTakeaways").innerHTML =
+      "<ul>" +
+      "<li><b>Behind and time's short? Go all-in.</b> Rolling for the lead (only cashing out if it takes it) is the single strongest play — it captures the comeback wins.</li>" +
+      "<li><b>Protecting your lead depends on the table.</b> Against cautious opponents (highlighted) guarding a lead wins big — they rarely mount a monster comeback. But against <i>aggressive</i> opponents it backfires, because a doubled pot can leap you. Read the room.</li>" +
+      "<li><b>Best of all: push, then protect at the end.</b> Aggressive all game, then guard the lead in the final 1–2 rounds.</li>" +
+      "<li><b>A seven is never “due.”</b> Getting scared after a hot streak and cashing out early (gambler's fallacy) is one of the worst plays — every roll is an independent 1-in-6.</li>" +
+      "<li><b>Never cash out at pretty round numbers</b> — bailing at 50 is the worst style tested. Way too timid.</li>" +
+      "</ul>";
+  }
+  $("labBtn").onclick = function () { openInfo("lab", "setup"); };
+  $("gLabBtn").onclick = function () { openInfo("lab", "game"); };
+
+  // ---------- profiles screen ----------
+  function renderProfiles() {
+    var profs = loadProfiles();
+    var rows = Object.keys(profs).map(function (k) { return profs[k]; })
+      .sort(function (a, b) { return (b.wins - a.wins) || (b.games - a.games); });
+    var t = $("profileTable");
+    if (!rows.length) {
+      t.innerHTML = "";
+      $("profilesEmpty").classList.remove("hidden");
+      return;
+    }
+    $("profilesEmpty").classList.add("hidden");
+    var head = "<thead><tr><th>Player</th><th>Games</th><th>Win%</th><th>Avg cash</th><th>Bust%</th><th>7s</th><th>Dbl</th><th>Streak</th></tr></thead>";
+    var body = "<tbody>";
+    rows.forEach(function (p) {
+      var winPct = p.games ? Math.round(100 * p.wins / p.games) : 0;
+      var avgCash = p.cashCount ? Math.round(p.cashSum / p.cashCount) : "—";
+      var bustPct = p.rounds ? Math.round(100 * p.busts / p.rounds) : 0;
+      body += "<tr><td class=\"nm\">" + escapeHtml(p.name) + "</td>" +
+              "<td>" + p.games + "</td>" +
+              "<td>" + winPct + "%</td>" +
+              "<td>" + avgCash + "</td>" +
+              "<td>" + bustPct + "%</td>" +
+              "<td>" + p.sevens + "</td>" +
+              "<td>" + p.doubles + "</td>" +
+              "<td>" + p.bestStreak + "</td></tr>";
+    });
+    body += "</tbody>";
+    t.innerHTML = head + body;
+  }
+  $("profilesBtn").onclick = function () { openInfo("profiles", "setup"); };
+  $("gProfilesBtn").onclick = function () { openInfo("profiles", "game"); };
+  $("clearProfilesBtn").onclick = function () {
+    if (confirm("Erase all player profiles? (Game history is kept separately.)")) { saveProfiles({}); renderProfiles(); }
+  };
+
+  // ---------- export / import / auto-save-to-file ----------
+  function dataBundle() {
+    return { app: "Cash Out", version: 1, exportedAt: new Date().toISOString(),
+             profiles: loadProfiles(), history: loadHistory() };
+  }
+  function exportData() {
+    var blob = new Blob([JSON.stringify(dataBundle(), null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "cash-out-data.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+  $("exportBtn").onclick = exportData;
+
+  $("importBtn").onclick = function () { $("importFile").click(); };
+  $("importFile").onchange = function (e) {
+    var f = e.target.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var d = JSON.parse(r.result);
+        if (d.profiles) saveProfiles(d.profiles);
+        if (d.history) saveHistory(d.history);
+        renderProfiles();
+        alert("Imported " + Object.keys(d.profiles || {}).length + " profiles and " + (d.history || []).length + " games.");
+      } catch (err) { alert("That file couldn't be read as Cash Out data."); }
+    };
+    r.readAsText(f);
+    e.target.value = "";
+  };
+
+  // File System Access API — pick a file once, then auto-write after each game (Chrome).
+  var fileHandle = null;
+  var fsSupported = typeof window.showSaveFilePicker === "function";
+  function refreshAutoSaveBtn() {
+    var b = $("autoSaveBtn");
+    if (!fsSupported) { b.classList.add("hidden"); return; }
+    b.classList.remove("hidden");
+    b.textContent = fileHandle ? "✓ Auto-saving to a file" : "Auto-save to a file…";
+  }
+  $("autoSaveBtn").onclick = function () {
+    if (!fsSupported) return;
+    window.showSaveFilePicker({
+      suggestedName: "cash-out-data.json",
+      types: [{ description: "JSON", accept: { "application/json": [".json"] } }]
+    }).then(function (h) {
+      fileHandle = h;
+      refreshAutoSaveBtn();
+      return autoSaveToFile();
+    }).catch(function () {});
+  };
+  function autoSaveToFile() {
+    if (!fileHandle) return;
+    return fileHandle.createWritable().then(function (w) {
+      return w.write(JSON.stringify(dataBundle(), null, 2)).then(function () { return w.close(); });
+    }).catch(function () {});
+  }
 
   function escapeHtml(s) {
     return s.replace(/[&<>"']/g, function (c) {
@@ -1291,8 +2039,6 @@
   }
 
   // ---------- stats ----------
-  var statsReturn = "over";
-
   function statLeader(key) {
     var best = -1, idx = -1;
     state.stats.forEach(function (x, i) {
@@ -1307,8 +2053,8 @@
     var dbl = statLeader("doubles");
     var hi = $("statHighlights");
     hi.innerHTML =
-      tile("7️⃣", "Most sevens", sev) +
-      tile("🎲", "Most doubles", dbl);
+      tile('<span class="tile-seven">7</span>', "Most sevens", sev) +
+      tile('<svg class="ic tile-ic"><use href="#i-die"/></svg>', "Most doubles", dbl);
 
     // per-player table
     var t = $("statTable");
@@ -1334,14 +2080,8 @@
       '</div>';
   }
 
-  function openStats(from) {
-    statsReturn = from;
-    renderStats();
-    show("stats");
-  }
-  $("statsBtn").onclick = function () { openStats("game"); };
-  $("viewStatsBtn").onclick = function () { openStats("over"); };
-  $("statsBackBtn").onclick = function () { show(statsReturn); };
+  $("statsBtn").onclick = function () { openInfo("stats", "game"); };
+  $("viewStatsBtn").onclick = function () { openInfo("stats", "over"); };
 
   // ---------- over screen buttons ----------
   $("rematchBtn").onclick = function () {
@@ -1349,7 +2089,7 @@
     state.round = 1;
     state.roller = 0;
     state.stats = state.players.map(function () {
-      return { sevens: 0, doubles: 0, streak: 0, maxStreak: 0 };
+      return { sevens: 0, doubles: 0, streak: 0, maxStreak: 0, cashSum: 0, cashCount: 0, busts: 0 };
     });
     startRound();
     show("game");
@@ -1358,15 +2098,19 @@
     $("phaseHint").textContent = "Rolls 1–3 · sevens are worth 70";
     renderGame();
   };
-  $("newGameBtn").onclick = function () { show("setup"); };
+  $("newGameBtn").onclick = function () { clearSavedGame(); show("setup"); };
   $("quitBtn").onclick = function () {
-    if (confirm("Quit this game and return to setup?")) show("setup");
+    if (confirm("Quit this game and return to setup?")) { clearSavedGame(); show("setup"); }
   };
 
   // ---------- init ----------
   renderRounds();
   renderPlayerInputs();
+  renderAgg();
   buildKeypad();
+  initInfoTabs();
+  applyTheme();
+  if (!resumeGame()) show("setup");   // resume an in-progress game, else fresh setup
 })();
 </script>
 </body>
